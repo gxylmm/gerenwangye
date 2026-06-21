@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人主页 · Personal Homepage</title>
+    <style>
+        :root {
+            --bg: #0a0e14;
+            --surface: #131820;
+            --surface2: #1a202e;
+            --border: #1e2a3a;
+            --accent: #00e5ff;
+            --accent2: #6c5ce7;
+            --accent3: #00bcd4;
+            --text: #cdd6e4;
+            --text-dim: #7a8ba8;
+            --text-bright: #e8edf4;
+            --glow: 0 0 20px rgba(0, 229, 255, 0.15);
+            --glow-strong: 0 0 40px rgba(0, 229, 255, 0.25);
+            --radius: 12px;
+            --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+            --font-sans: 'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* ── Animated Grid Background ── */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black 20%, transparent 70%);
+            -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black 20%, transparent 70%);
+        }
+
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .bg-orb--1 {
+            width: 600px; height: 600px;
+            background: rgba(0,229,255,0.04);
+            top: -200px; left: -150px;
+        }
+        .bg-orb--2 {
+            width: 500px; height: 500px;
+            background: rgba(108,92,231,0.04);
+            bottom: -150px; right: -150px;
+        }
+
+        /* ── Layout ── */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 0 28px;
+        }
+
+        /* ── Nav ── */
+        nav {
+            position: fixed;
+            top: 0;
+            z-index: 100;
+            width: 100%;
+            padding: 16px 0;
+            background: rgba(10,14,20,0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+        }
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-logo {
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            color: var(--accent);
+            letter-spacing: 2px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            list-style: none;
+        }
+        .nav-links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: color 0.25s;
+            letter-spacing: 0.5px;
+        }
+        .nav-links a:hover { color: var(--accent); }
+
+        /* ── Hero ── */
+        .hero {
+            padding-top: 160px;
+            padding-bottom: 80px;
+            text-align: center;
+        }
+        .hero-badge {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--accent);
+            border: 1px solid rgba(0,229,255,0.25);
+            border-radius: 100px;
+            padding: 6px 18px;
+            margin-bottom: 32px;
+            backdrop-filter: blur(8px);
+            background: rgba(0,229,255,0.04);
+        }
+        .hero h1 {
+            font-size: clamp(2.4rem, 5.5vw, 3.8rem);
+            font-weight: 700;
+            color: var(--text-bright);
+            letter-spacing: -1px;
+            line-height: 1.2;
+        }
+        .hero h1 .accent { color: var(--accent); }
+        .hero-sub {
+            margin-top: 16px;
+            font-size: 1.15rem;
+            color: var(--text-dim);
+            font-weight: 400;
+            max-width: 540px;
+            margin-inline: auto;
+        }
+        .hero-cta {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            margin-top: 36px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 26px;
+            border-radius: 100px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 0.4px;
+            border: 1px solid transparent;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: #0a0e14;
+            border-color: var(--accent);
+        }
+        .btn-primary:hover {
+            background: #00f0ff;
+            box-shadow: var(--glow-strong);
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--text-bright);
+            border-color: var(--border);
+        }
+        .btn-outline:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: var(--glow);
+        }
+
+        /* ── Section ── */
+        section {
+            padding: 80px 0;
+        }
+        .section-header {
+            text-align: center;
+            margin-bottom: 56px;
+        }
+        .section-label {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--accent3);
+            margin-bottom: 12px;
+        }
+        .section-title {
+            font-size: clamp(1.6rem, 3vw, 2rem);
+            font-weight: 700;
+            color: var(--text-bright);
+            letter-spacing: -0.5px;
+        }
+        .divider {
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            border-radius: 2px;
+            margin: 18px auto 0;
+        }
+
+        /* ── About Card ── */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 40px;
+            align-items: start;
+        }
+        .about-avatar-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        .about-avatar {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            box-shadow: var(--glow);
+            position: relative;
+        }
+        .about-avatar::after {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            z-index: -1;
+            opacity: 0.3;
+            filter: blur(14px);
+        }
+        .about-avatar .avatar-inner {
+            width: 172px;
+            height: 172px;
+            border-radius: 50%;
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4.5rem;
+        }
+        .about-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .tag {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            padding: 5px 12px;
+            border-radius: 100px;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            background: var(--surface2);
+            white-space: nowrap;
+        }
+        .tag.accent {
+            border-color: rgba(0,229,255,0.3);
+            color: var(--accent);
+            background: rgba(0,229,255,0.06);
+        }
+
+        .about-text h3 {
+            font-size: 1.3rem;
+            color: var(--text-bright);
+            margin-bottom: 16px;
+        }
+        .about-text p {
+            color: var(--text-dim);
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+        .about-text .highlight {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .about-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 24px;
+        }
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+        .stat-card:hover { border-color: var(--accent); }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-bright);
+            font-family: var(--font-mono);
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            margin-top: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        /* ── Skills ── */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        .skill-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            transition: all 0.3s;
+        }
+        .skill-card:hover {
+            border-color: var(--accent);
+            box-shadow: var(--glow);
+        }
+        .skill-icon {
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+        }
+        .skill-card h4 {
+            color: var(--text-bright);
+            margin-bottom: 6px;
+            font-size: 1rem;
+        }
+        .skill-card p {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+        .skill-bar-wrap {
+            margin-top: 12px;
+        }
+        .skill-bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+            font-family: var(--font-mono);
+        }
+        .skill-bar {
+            height: 4px;
+            border-radius: 2px;
+            background: var(--border);
+            overflow: hidden;
+        }
+        .skill-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            transition: width 1s ease;
+        }
+
+        /* ── Timeline (Education & Experience) ── */
+        .timeline {
+            position: relative;
+            padding-left: 28px;
+            border-left: 1px solid var(--border);
+            margin-left: 8px;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 32px;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -34px;
+            top: 6px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 10px rgba(0,229,255,0.4);
+        }
+        .timeline-date {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--accent3);
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+        .timeline-item h4 {
+            color: var(--text-bright);
+            font-size: 1.05rem;
+            margin-bottom: 4px;
+        }
+        .timeline-item .sub {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        /* ── Contact / QR ── */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+        }
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.92rem;
+            transition: all 0.3s;
+        }
+        .contact-item:hover {
+            border-color: var(--accent);
+            box-shadow: var(--glow);
+        }
+        .contact-icon {
+            font-size: 1.4rem;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: var(--surface2);
+            flex-shrink: 0;
+        }
+        .contact-item .label {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .contact-item .value {
+            color: var(--text-bright);
+        }
+        .contact-item a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+        .contact-item a:hover { text-decoration: underline; }
+
+        .qr-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.3s;
+        }
+        .qr-card:hover {
+            border-color: var(--accent);
+            box-shadow: var(--glow);
+        }
+        .qr-card h4 {
+            color: var(--text-bright);
+            font-size: 1rem;
+        }
+        .qr-card .qr-hint {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+        .qr-code {
+            width: 180px;
+            height: 180px;
+            background: white;
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .qr-code svg {
+            width: 100%;
+            height: 100%;
+        }
+        .qr-note {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            font-style: italic;
+        }
+
+        /* ── Footer ── */
+        footer {
+            text-align: center;
+            padding: 48px 0;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+        footer .accent { color: var(--accent); }
+
+        /* ── Animations ── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .reveal {
+            animation: fadeUp 0.7s ease both;
+        }
+        .reveal-d1 { animation-delay: 0.1s; }
+        .reveal-d2 { animation-delay: 0.2s; }
+        .reveal-d3 { animation-delay: 0.3s; }
+        .reveal-d4 { animation-delay: 0.4s; }
+        .reveal-d5 { animation-delay: 0.5s; }
+        .reveal-d6 { animation-delay: 0.6s; }
+
+        .pulse { animation: pulse 2s ease-in-out infinite; }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .about-grid,
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+            .skills-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-links {
+                gap: 16px;
+            }
+            .about-avatar-wrap {
+                margin-bottom: 24px;
+            }
+            .about-stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            section {
+                padding: 56px 0;
+            }
+            .hero {
+                padding-top: 120px;
+                padding-bottom: 56px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background effects -->
+    <div class="bg-grid"></div>
+    <div class="bg-orb bg-orb--1"></div>
+    <div class="bg-orb bg-orb--2"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="container">
+            <div class="nav-logo">⟨/⟩ PORTFOLIO</div>
+            <ul class="nav-links">
+                <li><a href="#about">关于我</a></li>
+                <li><a href="#skills">技能</a></li>
+                <li><a href="#education">经历</a></li>
+                <li><a href="#contact">联系</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <!-- ═══════════ Hero ═══════════ -->
+        <section class="hero">
+            <div class="hero-badge reveal">🚀 求职中 · 随时到岗</div>
+            <h1 class="reveal reveal-d1">
+                你好，我是<br><span class="accent">张同学</span> 👋
+            </h1>
+            <p class="hero-sub reveal reveal-d2">
+                物联网工程专业应届毕业生，热爱嵌入式开发与智能硬件，
+                致力于用技术连接物理世界与数字世界。
+            </p>
+            <div class="hero-cta reveal reveal-d3">
+                <a href="#contact" class="btn btn-primary">📬 联系我</a>
+                <a href="#about" class="btn btn-outline">了解更多 ↓</a>
+            </div>
+        </section>
+
+        <!-- ═══════════ About ═══════════ -->
+        <section id="about">
+            <div class="section-header">
+                <div class="section-label">About Me</div>
+                <h2 class="section-title">自我介绍</h2>
+                <div class="divider"></div>
+            </div>
+
+            <div class="about-grid">
+                <div class="about-avatar-wrap">
+                    <div class="about-avatar">
+                        <div class="avatar-inner">👨‍💻</div>
+                    </div>
+                    <div class="about-tags">
+                        <span class="tag accent">IoT</span>
+                        <span class="tag">嵌入式</span>
+                        <span class="tag">STM32</span>
+                        <span class="tag">ESP32</span>
+                        <span class="tag">Python</span>
+                        <span class="tag">C/C++</span>
+                    </div>
+                </div>
+
+                <div class="about-text">
+                    <h3>一个热爱技术的物联网新人</h3>
+                    <p>
+                        我是<span class="highlight">2026届物联网工程本科毕业生</span>，
+                        来自山西太原。大学四年，我从焊接第一块电路板到完成智能家居毕业设计，
+                        一步步走进了物联网的世界。
+                    </p>
+                    <p>
+                        我相信物联网不仅仅是传感器的数据采集，更是<span class="highlight">用技术解决实际问题</span>的能力。
+                        在校期间我参与了多个 IoT 项目，熟悉从硬件选型、嵌入式开发到云端数据展示的完整链路。
+                    </p>
+                    <p>
+                        目前正在寻找一份物联网、嵌入式开发或智能硬件相关的<span class="highlight">初级工程师岗位</span>，
+                        希望能加入一个优秀的团队，在实践中快速成长。
+                    </p>
+
+                    <div class="about-stats">
+                        <div class="stat-card">
+                            <div class="stat-value">4+</div>
+                            <div class="stat-label">项目经验</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">2026</div>
+                            <div class="stat-label">应届毕业</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">IoT</div>
+                            <div class="stat-label">专业方向</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════ Skills ═══════════ -->
+        <section id="skills">
+            <div class="section-header">
+                <div class="section-label">Skills</div>
+                <h2 class="section-title">专业技能</h2>
+                <div class="divider"></div>
+            </div>
+
+            <div class="skills-grid">
+                <div class="skill-card">
+                    <div class="skill-icon">🔌</div>
+                    <h4>嵌入式开发</h4>
+                    <p>熟练掌握 STM32、ESP32、Arduino 等主流 MCU 开发，熟悉 Keil、Arduino IDE、PlatformIO 等开发环境。</p>
+                    <div class="skill-bar-wrap">
+                        <div class="skill-bar-label"><span>STM32 / ESP32</span><span>熟练</span></div>
+                        <div class="skill-bar"><div class="skill-bar-fill" style="width:80%"></div></div>
+                    </div>
+                </div>
+
+                <div class="skill-card">
+                    <div class="skill-icon">💻</div>
+                    <h4>编程语言</h4>
+                    <p>精通 C/C++ 面向嵌入式开发，熟练使用 Python 进行数据处理与脚本编写，了解 JavaScript 前端基础。</p>
+                    <div class="skill-bar-wrap">
+                        <div class="skill-bar-label"><span>C / C++ / Python</span><span>熟练</span></div>
+                        <div class="skill-bar"><div class="skill-bar-fill" style="width:85%"></div></div>
+                    </div>
+                </div>
+
+                <div class="skill-card">
+                    <div class="skill-icon">🌐</div>
+                    <h4>通信协议</h4>
+                    <p>熟悉 MQTT、HTTP、CoAP、WebSocket 等物联网常用协议，了解蓝牙 BLE、Wi-Fi、Zigbee 等无线通信技术。</p>
+                    <div class="skill-bar-wrap">
+                        <div class="skill-bar-label"><span>MQTT / BLE / Wi-Fi</span><span>掌握</span></div>
+                        <div class="skill-bar"><div class="skill-bar-fill" style="width:75%"></div></div>
+                    </div>
+                </div>
+
+                <div class="skill-card">
+                    <div class="skill-icon">☁️</div>
+                    <h4>云平台 & 工具</h4>
+                    <p>使用过阿里云 IoT、OneNET 等物联网云平台，熟悉 Git 版本控制、Linux 基础操作、Docker 容器化部署。</p>
+                    <div class="skill-bar-wrap">
+                        <div class="skill-bar-label"><span>Aliyun IoT / Linux / Git</span><span>了解</span></div>
+                        <div class="skill-bar"><div class="skill-bar-fill" style="width:65%"></div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════ Education & Experience ═══════════ -->
+        <section id="education">
+            <div class="section-header">
+                <div class="section-label">Experience</div>
+                <h2 class="section-title">教育 & 项目经历</h2>
+                <div class="divider"></div>
+            </div>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-date">2022.09 — 2026.06</div>
+                    <h4>🎓 物联网工程 · 本科</h4>
+                    <div class="sub">主修课程：嵌入式系统设计、传感器原理、计算机网络、无线传感网络、RFID技术、单片机原理与应用</div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">2025.10 — 2026.05</div>
+                    <h4>🚀 毕业设计：基于 ESP32 的智能家居控制系统</h4>
+                    <div class="sub">使用 ESP32 + MQTT 协议实现灯光、温湿度、门窗传感器的远程监控与控制，数据上传阿里云 IoT 平台并通过微信小程序展示。</div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">2024.06 — 2024.09</div>
+                    <h4>🏢 暑期实习 · XX智能科技有限公司</h4>
+                    <div class="sub">参与智能农业大棚监测系统开发，负责传感器数据采集模块的嵌入式程序编写与调试，协助完成 20+ 节点部署测试。</div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">2023.09 — 2024.01</div>
+                    <h4>🏆 全国大学生物联网设计竞赛 · 省级二等奖</h4>
+                    <div class="sub">设计并实现基于 STM32 的智慧校园环境监测系统，负责主控程序开发与传感器驱动编写。</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════ Contact + QR ═══════════ -->
+        <section id="contact">
+            <div class="section-header">
+                <div class="section-label">Contact</div>
+                <h2 class="section-title">联系我</h2>
+                <div class="divider"></div>
+            </div>
+
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <div class="contact-icon">📧</div>
+                        <div>
+                            <div class="label">电子邮箱</div>
+                            <div class="value"><a href="mailto:zhangtongxue@example.com">zhangtongxue@example.com</a></div>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">📱</div>
+                        <div>
+                            <div class="label">手机号码</div>
+                            <div class="value">+86 138-xxxx-xxxx</div>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">💬</div>
+                        <div>
+                            <div class="label">微信号</div>
+                            <div class="value">zhangtongxue_wx</div>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">🐙</div>
+                        <div>
+                            <div class="label">GitHub</div>
+                            <div class="value"><a href="https://github.com" target="_blank">github.com/zhangtongxue</a></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="qr-card">
+                    <h4>📷 扫码加我微信</h4>
+                    <p class="qr-hint">扫一扫二维码，快速添加好友</p>
+                    <div class="qr-code">
+                        <!-- Inline SVG QR code placeholder -->
+                        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            <!-- QR code pattern - simplified representation -->
+                            <rect width="100" height="100" fill="white"/>
+                            <!-- Position markers -->
+                            <rect x="5" y="5" width="24" height="24" fill="none" stroke="black" stroke-width="6"/>
+                            <rect x="10" y="10" width="14" height="14" fill="black"/>
+                            <rect x="12" y="12" width="10" height="10" fill="white"/>
+                            <rect x="14" y="14" width="6" height="6" fill="black"/>
+
+                            <rect x="71" y="5" width="24" height="24" fill="none" stroke="black" stroke-width="6"/>
+                            <rect x="76" y="10" width="14" height="14" fill="black"/>
+                            <rect x="78" y="12" width="10" height="10" fill="white"/>
+                            <rect x="80" y="14" width="6" height="6" fill="black"/>
+
+                            <rect x="5" y="71" width="24" height="24" fill="none" stroke="black" stroke-width="6"/>
+                            <rect x="10" y="76" width="14" height="14" fill="black"/>
+                            <rect x="12" y="78" width="10" height="10" fill="white"/>
+                            <rect x="14" y="80" width="6" height="6" fill="black"/>
+
+                            <!-- Data modules (simplified QR pattern) -->
+                            <g fill="black">
+                                <!-- Top row data -->
+                                <rect x="33" y="7" width="3" height="3"/><rect x="39" y="7" width="3" height="3"/>
+                                <rect x="45" y="7" width="3" height="3"/><rect x="51" y="7" width="3" height="3"/>
+                                <rect x="57" y="7" width="3" height="3"/><rect x="63" y="7" width="3" height="3"/>
+                                <rect x="33" y="13" width="3" height="3"/><rect x="63" y="13" width="3" height="3"/>
+                                <rect x="39" y="19" width="3" height="3"/><rect x="51" y="19" width="3" height="3"/>
+                                <rect x="57" y="19" width="3" height="3"/>
+                                <!-- Middle data -->
+                                <rect x="33" y="25" width="3" height="3"/><rect x="45" y="25" width="3" height="3"/>
+                                <rect x="57" y="25" width="3" height="3"/><rect x="63" y="25" width="3" height="3"/>
+                                <rect x="39" y="31" width="3" height="3"/><rect x="51" y="31" width="3" height="3"/>
+                                <rect x="33" y="37" width="3" height="3"/><rect x="39" y="37" width="3" height="3"/>
+                                <rect x="45" y="37" width="3" height="3"/><rect x="51" y="37" width="3" height="3"/>
+                                <rect x="57" y="37" width="3" height="3"/><rect x="63" y="37" width="3" height="3"/>
+                                <rect x="33" y="43" width="3" height="3"/><rect x="45" y="43" width="3" height="3"/>
+                                <rect x="57" y="43" width="3" height="3"/><rect x="63" y="43" width="3" height="3"/>
+                                <rect x="39" y="49" width="3" height="3"/><rect x="51" y="49" width="3" height="3"/>
+                                <rect x="33" y="55" width="3" height="3"/><rect x="45" y="55" width="3" height="3"/>
+                                <rect x="57" y="55" width="3" height="3"/><rect x="63" y="55" width="3" height="3"/>
+                                <rect x="39" y="61" width="3" height="3"/><rect x="51" y="61" width="3" height="3"/>
+                                <!-- Bottom data -->
+                                <rect x="33" y="67" width="3" height="3"/><rect x="39" y="67" width="3" height="3"/>
+                                <rect x="45" y="67" width="3" height="3"/><rect x="51" y="67" width="3" height="3"/>
+                                <rect x="57" y="67" width="3" height="3"/><rect x="63" y="67" width="3" height="3"/>
+                                <rect x="33" y="73" width="3" height="3"/><rect x="57" y="73" width="3" height="3"/>
+                                <rect x="63" y="73" width="3" height="3"/>
+                                <rect x="33" y="79" width="3" height="3"/><rect x="39" y="79" width="3" height="3"/>
+                                <rect x="45" y="79" width="3" height="3"/><rect x="51" y="79" width="3" height="3"/>
+                                <rect x="57" y="79" width="3" height="3"/><rect x="63" y="79" width="3" height="3"/>
+                                <rect x="33" y="85" width="3" height="3"/><rect x="39" y="85" width="3" height="3"/>
+                                <rect x="45" y="85" width="3" height="3"/><rect x="51" y="85" width="3" height="3"/>
+                                <rect x="57" y="85" width="3" height="3"/>
+                            </g>
+                            <!-- Center icon -->
+                            <rect x="38" y="38" width="24" height="24" rx="4" fill="white" stroke="black" stroke-width="1"/>
+                            <text x="50" y="55" text-anchor="middle" font-size="16">💬</text>
+                        </svg>
+                    </div>
+                    <p class="qr-note">请将你的真实微信二维码替换此占位图</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>© 2026 <span class="accent">张同学</span> · 物联网工程 · 用代码连接万物</p>
+            <p style="margin-top:8px;font-size:0.7rem;">Built with 💙 · 感谢你的访问</p>
+        </div>
+    </footer>
+
+    <!-- Smooth scroll reveal -->
+    <script>
+        // Intersection Observer for scroll animations
+        const observerOptions = { threshold: 0.15, rootMargin: '0px 0px -40px 0px' };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animationPlayState = 'running';
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.skill-card, .stat-card, .contact-item, .qr-card, .timeline-item').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(24px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+            // Trigger when visible
+            const trigger = () => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight - 60) {
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }
+            };
+            window.addEventListener('scroll', trigger, { passive: true });
+            trigger(); // initial check
+        });
+
+        // Animate skill bars on scroll
+        const barObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const bar = entry.target;
+                    const targetWidth = bar.style.width;
+                    bar.style.width = '0%';
+                    requestAnimationFrame(() => {
+                        bar.style.transition = 'width 1.2s cubic-bezier(0.4, 0, 0.2, 1)';
+                        bar.style.width = targetWidth;
+                    });
+                    barObserver.unobserve(bar);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.skill-bar-fill').forEach(bar => barObserver.observe(bar));
+    </script>
+
+</body>
+</html>
